@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard - Canteen Stock Register</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Chart.js for graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f1d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar" id="main-nav">
+            <!-- Injected via app.js -->
+        </nav>
+
+        
+        <div class="sidebar-overlay" onclick="window.app.toggleSidebar()"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div class="mobile-header">
+                <div style="font-weight: 700; font-size: 1.2rem; color: var(--text-main);">Manager 10.0</div>
+                <button class="hamburger-btn" onclick="window.app.toggleSidebar()">☰</button>
+            </div>
+
+            <div class="mb-4">
+                <h2 style="margin-bottom: 0.5rem;">Dashboard Overview</h2>
+                <p class="text-muted" style="margin-top: 0;">Welcome back! Here's what's happening today.</p>
+            </div>
+        
+        <div class="dashboard-grid" style="grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Deposito KPI 1: Units Sold -->
+            <div class="bento-card" onclick="window.location.href='sales.html'" style="background: var(--card-bg); border-radius: var(--radius-md); border: none; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+                <div class="bento-icon" style="background: rgba(236, 72, 153, 0.15); color: #ec4899; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5rem; display: flex; align-items:center; justify-content:center;">📦</div>
+                <div style="text-align: right;">
+                    <h1 id="stat-units-sold" style="font-size: 1.8rem; margin: 0; color: #ec4899; font-weight: 800;">0</h1>
+                    <h3 style="font-size: 0.8rem; margin: 0; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500;">Units Sold</h3>
+                </div>
+            </div>
+            
+            <!-- Deposito KPI 2: Total Sales (Revenue) -->
+            <div class="bento-card" onclick="window.location.href='sales.html'" style="background: var(--card-bg); border-radius: var(--radius-md); border: none; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+                <div class="bento-icon" style="background: rgba(139, 92, 246, 0.15); color: #8b5cf6; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5rem; display: flex; align-items:center; justify-content:center;">$</div>
+                <div style="text-align: right;">
+                    <h1 id="stat-total-revenue" style="font-size: 1.8rem; margin: 0; color: #8b5cf6; font-weight: 800;">₹0</h1>
+                    <h3 style="font-size: 0.8rem; margin: 0; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500;">Total Sales</h3>
+                </div>
+            </div>
+            
+            <!-- Deposito KPI 3: New Order -->
+            <div class="bento-card" onclick="window.location.href='stock.html'" style="background: var(--card-bg); border-radius: var(--radius-md); border: none; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+                <div class="bento-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5rem; display: flex; align-items:center; justify-content:center;">🛍️</div>
+                <div style="text-align: right;">
+                    <h1 id="stat-new-orders" style="font-size: 1.8rem; margin: 0; color: #f59e0b; font-weight: 800;">0</h1>
+                    <h3 style="font-size: 0.8rem; margin: 0; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500;">New Orders</h3>
+                </div>
+            </div>
+            
+            <!-- Deposito KPI 4: Total Shelfs -->
+            <div class="bento-card" onclick="window.location.href='stock.html'" style="background: var(--card-bg); border-radius: var(--radius-md); border: none; padding: 1.5rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;">
+                <div class="bento-icon" style="background: rgba(59, 130, 246, 0.15); color: #3b82f6; border-radius: 50%; width: 50px; height: 50px; font-size: 1.5rem; display: flex; align-items:center; justify-content:center;">🗄️</div>
+                <div style="text-align: right;">
+                    <h1 id="stat-total-shelfs" style="font-size: 1.8rem; margin: 0; color: #3b82f6; font-weight: 800;">0</h1>
+                    <h3 style="font-size: 0.8rem; margin: 0; color: var(--text-muted); margin-top: 0.25rem; font-weight: 500;">Total Shelfs</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Alert Banner for Errors -->
+        <div id="system-alert" style="display: none; padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-left: 4px solid #ef4444; margin-bottom: 2rem; border-radius: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <strong style="color: #ef4444;">System Warning:</strong>
+                    <span id="system-alert-text" style="color: #f8fafc; font-size: 0.9rem; margin-left: 0.5rem;">Connection to analytics server lost. Some data may be missing.</span>
+                </div>
+                <button onclick="location.reload()" class="btn btn-sm" style="background: rgba(255,255,255,0.05); color: #fff;">Retry</button>
+            </div>
+        </div>
+
+        <!-- Middle Row: Inventory Stock (Bar) + Top Cities (Line) -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Inventory Stock -->
+            <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <div id="chart-toggle" style="display: flex; background: #0b1121; padding: 4px; border-radius: 6px;">
+                        <button id="btn-monthly" class="btn btn-sm" style="font-size: 0.7rem; padding: 4px 12px; border-radius: 4px; background: var(--primary); color: white;" onclick="switchChartView('monthly')">Current Status</button>
+                        <button id="btn-daily" class="btn btn-sm" style="font-size: 0.7rem; padding: 4px 12px; border-radius: 4px; background: transparent; color: var(--text-muted);" onclick="switchChartView('daily')">7-Day Trend</button>
+                    </div>
+                    <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">Stock Health Overview</h3>
+                </div>
+                <!-- Interactive Instruction Hint -->
+                <p id="chart-hint" style="font-size: 0.7rem; color: var(--text-muted); margin-bottom: 1.5rem; text-align: left;">
+                    <span style="color: var(--primary);">💡 Tip:</span> Click on status bars to filter the grid shelves below.
+                </p>
+                <div style="height: 220px; width: 100%;">
+                    <canvas id="inventoryChart"></canvas>
+                </div>
+            </div>
+            
+            <!-- Top Cities (Mapped to Top Items) -->
+            <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none;">
+                <h3 style="margin: 0 0 1rem 0; font-size: 1rem; font-weight: 600; text-align: right;">Top Selling</h3>
+                <div style="height: 250px; width: 100%;">
+                    <canvas id="topItemsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Revenue Overview + Section Overview -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Revenue Overview (Pink Line) -->
+            <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1.5rem;">
+                    <div><button onclick="exportToCSV()" style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; border: 1px solid rgba(16, 185, 129, 0.3); cursor: pointer;">Export</button></div>
+                    <h3 style="margin: 0; font-size: 1rem; font-weight: 600;">Revenue Overview</h3>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center; margin-bottom: 1rem;">
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Revenue</div>
+                        <div id="rev-overview" style="font-size: 1.4rem; font-weight: 700;">₹0</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Avg. Daily Profit</div>
+                        <div id="avg-profit" style="font-size: 1.4rem; font-weight: 700;">₹0</div>
+                    </div>
+                </div>
+                <div style="height: 150px; width: 100%;">
+                    <canvas id="revenueChart"></canvas>
+            </div>
+            
+            <!-- Section Overview (Grid map) -->
+            <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none;">
+                 <h3 style="margin: 0 0 1.5rem 0; font-size: 1rem; font-weight: 600; text-align: right;">Section Overview</h3>
+                 <!-- Representing the Deposito shelf boxes using flex wrapping -->
+                 <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end;" id="section-grid" class="mb-4">
+                     <!-- Populated by JS -->
+                 </div>
+                 <!-- Legend for Section Overview -->
+                 <div style="display: flex; gap: 1rem; justify-content: flex-end; font-size: 0.7rem; color: var(--text-muted);">
+                     <div style="display: flex; align-items: center; gap: 4px;"><div style="width: 10px; height: 10px; background: #fef3c7; border-radius: 2px;"></div> Normal</div>
+                     <div style="display: flex; align-items: center; gap: 4px;"><div style="width: 10px; height: 10px; background: #fde68a; border-radius: 2px;"></div> Low Stock</div>
+                     <div style="display: flex; align-items: center; gap: 4px;"><div style="width: 10px; height: 10px; background: #fcd34d; border-radius: 2px;" class="mini-pulse"></div> Out of Stock</div>
+                 </div>
+            </div>
+        </div>
+
+        <!-- TIME-ADAPTIVE PREPARATION SCHEDULE (Manager 8.0) -->
+        <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none; margin-bottom: 2rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h3 style="margin: 0; font-size: 1.1rem; font-weight: 700; color: #f8fafc;">
+                    🚀 <span id="next-block-title">Upcoming Prep Schedule</span>
+                </h3>
+                <span style="font-size: 0.75rem; background: rgba(59, 130, 246, 0.2); color: #60a5fa; padding: 4px 10px; border-radius: 20px; font-weight: 600;">Time-Adaptive Mode</span>
+            </div>
+            <div id="prep-schedule-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                <!-- Populated by JS -->
+            </div>
+            <div id="prep-empty" style="text-align: center; color: var(--text-muted); padding: 2rem; display: none;">
+                No immediate preparation tasks required for the upcoming block.
+            </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1.5rem; margin-bottom: 2rem;">
+            <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none; text-align: center;">
+                 <h3 style="margin: 0 0 1.5rem 0; font-size: 1rem; font-weight: 600;">Category Analysis</h3>
+                 <div style="height: 220px; width: 100%; position: relative; margin: 0 auto;">
+                     <canvas id="categoryPieChart"></canvas>
+                 </div>
+            </div>
+            <div class="soft-card" style="background: var(--card-bg); border-radius: var(--radius-lg); padding: 1.5rem; border: none; display: flex; flex-direction: column; justify-content: center;">
+                 <h3 style="margin: 0 0 1rem 0; font-size: 1rem; font-weight: 600; color: var(--primary);">Data Insights & Analysis</h3>
+                 <p style="color: var(--text-muted); line-height: 1.6; font-size: 0.95rem; margin-bottom: 1.5rem;" id="ai-insight-text">
+                     Analyzing inventory distribution...
+                 </p>
+                 <div style="display: flex; gap: 1.5rem;">
+                     <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px; flex: 1; border-left: 3px solid #10b981;">
+                         <div style="font-size: 0.75rem; color: #10b981; text-transform: uppercase; font-weight: 600;">Dominant Category</div>
+                         <div style="font-weight: 700; color: #f8fafc; font-size: 1.25rem; margin-top: 0.25rem;" id="dom-cat">-</div>
+                     </div>
+                     <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; flex: 1; border-left: 3px solid #ef4444;">
+                         <div style="font-size: 0.75rem; color: #ef4444; text-transform: uppercase; font-weight: 600;">Needs Restock</div>
+                         <div style="font-weight: 700; color: #f8fafc; font-size: 1.25rem; margin-top: 0.25rem;" id="restock-cat">-</div>
+                     </div>
+                 </div>
+            </div>
+        </div>
+        </main>
+    </div>
+
+    <!-- Load API and App logic -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/voice.js"></script>
+    <script>
+        // Set global Chart defaults for dark mode
+        Chart.defaults.color = '#94a3b8';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
+
+        async function loadDashboardData() {
+            try {
+                const data = await window.api.Analytics.getDashboard();
+                const allStock = await window.api.Stock.getAll(); // Fetch full stock for the Section Overview
+                const dailyStats = await window.api.Analytics.getDailyStats(); // Fetch real historical trend
+                
+                // Update 4 Top KPIs
+                document.getElementById('stat-units-sold').textContent = Math.round(data.units_sold || 0);
+                document.getElementById('stat-total-revenue').textContent = `₹${Math.round(data.total_revenue || 0).toLocaleString()}`;
+                document.getElementById('stat-new-orders').textContent = data.new_orders || 0;
+                document.getElementById('stat-total-shelfs').textContent = data.total_items || 0;
+
+                // Update Revenue internal textual stat
+                document.getElementById('rev-overview').textContent = `₹${(data.total_revenue || 0).toLocaleString()}`;
+                
+                // Use REAL Average Daily Profit from API (calculated from actual cost prices)
+                const totalProfit = data.total_profit || 0;
+                document.getElementById('avg-profit').textContent = `₹${Math.round(totalProfit / 7).toLocaleString()}`;
+
+                // Render Charts
+                renderInventoryChart(data.inventory_status);
+                renderTopItemsChart(data.top_items);
+                renderRevenueChart(dailyStats); // Using real daily history
+                stockGlobalData = allStock; // Store for filtering
+                renderSectionGrid(allStock); 
+                renderCategoryPieChart(data.category_distribution);
+                generateInsights(data);
+                
+                // Manager 8.0: Temporal Prep Schedule
+                renderPrepSchedule();
+                
+                // Success - hide alert if it was showing
+                document.getElementById('system-alert').style.display = 'none';
+            } catch (error) {
+                console.error("Dashboard error:", error);
+                const alert = document.getElementById('system-alert');
+                const alertText = document.getElementById('system-alert-text');
+                alert.style.display = 'block';
+                
+                if (error.message.includes('Unauthorized') || error.message.includes('401')) {
+                    alertText.innerHTML = 'Session expired or unauthorized. <a href="index.html" style="color: var(--primary); font-weight: 600;">Please Login Again</a>';
+                } else if (error.message.includes('Failed to fetch')) {
+                    alertText.innerHTML = 'Could not connect to the backend server. Please ensure Node.js is running on port 5000.';
+                } else {
+                    alertText.innerHTML = 'Error loading dashboard data: ' + error.message;
+                }
+            }
+        }
+
+        async function renderPrepSchedule() {
+            try {
+                const data = await window.api.Analytics.getPrepSchedule();
+                const container = document.getElementById('prep-schedule-list');
+                const empty = document.getElementById('prep-empty');
+                const title = document.getElementById('next-block-title');
+                
+                container.innerHTML = '';
+                title.textContent = `Upcoming ${data.next_block} Preparation`;
+
+                if (!data.schedule || data.schedule.length === 0) {
+                    empty.style.display = 'block';
+                    return;
+                }
+
+                empty.style.display = 'none';
+                data.schedule.forEach(s => {
+                    const card = document.createElement('div');
+                    card.className = 'mini-soft-card';
+                    card.style = `background: rgba(255,255,255,0.03); padding: 1rem; border-radius: 12px; border-left: 4px solid #60a5fa; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);`;
+                    card.innerHTML = `
+                        <div style="font-size: 0.7rem; color: #60a5fa; text-transform: uppercase; font-weight: 700; margin-bottom: 0.25rem;">Start Prep at ${s.prep_at}</div>
+                        <div style="font-size: 1.1rem; font-weight: 700; color: #f8fafc;">${s.item}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Target: ${s.demand} ${s.unit}</div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (e) { console.error("Prep Schedule Error:", e); }
+        }
+
+        let invChart = null;
+        let currentChartMode = 'monthly';
+        let stockGlobalData = null; // Stored to allow filtering
+
+        async function switchChartView(mode) {
+            currentChartMode = mode;
+            const btnM = document.getElementById('btn-monthly');
+            const btnD = document.getElementById('btn-daily');
+            const hint = document.getElementById('chart-hint');
+            
+            if (mode === 'monthly') {
+                btnM.style.background = 'var(--primary)'; btnM.style.color = 'white';
+                btnD.style.background = 'transparent'; btnD.style.color = 'var(--text-muted)';
+                hint.innerHTML = '<span style="color: var(--primary);">💡 Tip:</span> Click on status bars to filter the grid shelves below.';
+                await loadDashboardData();
+            } else {
+                btnD.style.background = 'var(--primary)'; btnD.style.color = 'white';
+                btnM.style.background = 'transparent'; btnM.style.color = 'var(--text-muted)';
+                hint.innerHTML = '<span style="color: var(--primary);">📊 Trend:</span> Showing real sales volume for the last 7 items.';
+                const dailyData = await window.api.Analytics.getDailyStats();
+                renderDailyTrendChart(dailyData);
+            }
+        }
+
+        function renderInventoryChart(status) {
+            const ctx = document.getElementById('inventoryChart').getContext('2d');
+            if (invChart) invChart.destroy();
+            
+            // Refactored to focus on REAL-TIME current status instead of fake months
+            invChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Out of Stock', 'Low Stock', 'Normal Stock'],
+                    datasets: [
+                        { 
+                            label: 'Product Count', 
+                            data: [status.out, status.low, status.in], 
+                            backgroundColor: ['#ec4899', '#a855f7', '#3b82f6'], 
+                            borderRadius: 8, 
+                            barThickness: 50 
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const statusType = ['Out', 'Low', 'In'][index]; 
+                            filterSectionGrid(statusType);
+                        }
+                    },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} products` } }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        }
+
+        function renderDailyTrendChart(dailyData) {
+            const ctx = document.getElementById('inventoryChart').getContext('2d');
+            if (invChart) invChart.destroy();
+
+            const labels = dailyData.map(d => window.app.formatDate(d.date).split(',')[0]);
+            const data = dailyData.map(d => d.units_sold);
+
+            invChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Units Sold (Last 7 Days)',
+                        data: data,
+                        borderColor: '#00a8ff',
+                        backgroundColor: 'rgba(0, 168, 255, 0.1)',
+                        fill: true,
+                        tension: 0.4,
+                        borderWidth: 3,
+                        pointBackgroundColor: '#0b1121'
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0 } }
+                    }
+                }
+            });
+        }
+
+        function filterSectionGrid(statusType) {
+            if (!stockGlobalData) return;
+            let filtered = [];
+            if (statusType === 'Out') filtered = stockGlobalData.filter(i => i.quantity <= 0);
+            else if (statusType === 'Low') filtered = stockGlobalData.filter(i => i.quantity > 0 && i.quantity <= 10);
+            else if (statusType === 'In') filtered = stockGlobalData.filter(i => i.quantity > 10);
+            
+            // Add a "Clear Filter" message or button if needed, but for now just update the grid
+            renderSectionGrid(filtered, true);
+        }
+
+        let topChart = null;
+        function renderTopItemsChart(topItems) {
+            const ctx = document.getElementById('topItemsChart').getContext('2d');
+            if (topChart) topChart.destroy();
+
+            const labels = topItems.map(i => i.item_name);
+            const data = topItems.map(i => i.total_sold);
+
+            topChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Units Sold',
+                        data: data,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6,
+                        barThickness: 15
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Horizontal Layout
+                    responsive: true, maintainAspectRatio: false,
+                    onClick: (evt, elements) => {
+                        if (elements.length > 0) {
+                            const itemName = topChart.data.labels[elements[0].index];
+                            window.location.href = `predictions.html?highlight=${encodeURIComponent(itemName)}`;
+                        }
+                    },
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.label}: ${ctx.raw} units sold` } }
+                    },
+                    scales: {
+                        x: { display: false, grid: { display: false } },
+                        y: { 
+                            grid: { display: false },
+                            ticks: { color: 'var(--text-main)', font: { weight: '600', size: 10 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        let revChart = null;
+        function renderRevenueChart(dailyStats) {
+            const ctx = document.getElementById('revenueChart').getContext('2d');
+            if (revChart) revChart.destroy();
+            
+            const labels = dailyStats.map(d => window.app.formatDate(d.date).split(',')[0]);
+            const revenueData = dailyStats.map(d => d.revenue);
+
+            let g = ctx.createLinearGradient(0, 0, 0, 150);
+            g.addColorStop(0, 'rgba(236, 72, 153, 0.4)');
+            g.addColorStop(1, 'rgba(236, 72, 153, 0)');
+
+            revChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Revenue',
+                        data: revenueData,
+                        borderColor: '#ec4899', backgroundColor: g,
+                        fill: true, tension: 0.4, borderWidth: 3, pointRadius: 4, pointBackgroundColor: '#ec4899'
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { 
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => `Revenue: ₹${ctx.raw.toLocaleString()}` } }
+                    },
+                    scales: { 
+                        x: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.3)' } }, 
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: 'rgba(255,255,255,0.3)' } } 
+                    }
+                }
+            });
+        }
+
+        function exportToCSV() {
+            if (!stockGlobalData) return;
+            const headers = ['Item ID', 'Item Name', 'Category', 'Quantity', 'Unit'];
+            const csvRows = [headers.join(',')];
+            
+            stockGlobalData.forEach(item => {
+                csvRows.push([item.item_id, `"${item.item_name}"`, item.category, item.quantity, item.unit].join(','));
+            });
+
+            const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.setAttribute('hidden', '');
+            a.setAttribute('href', url);
+            a.setAttribute('download', `canteen_inventory_${new Date().toISOString().split('T')[0]}.csv`);
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function renderSectionGrid(stockItems, isFilter = false) {
+            const grid = document.getElementById('section-grid');
+            let html = '';
+            
+            if (isFilter && stockItems.length === 0) {
+                html = '<div class="text-muted p-2" style="font-size: 0.8rem;">No items match this status.</div>';
+            }
+
+            stockItems.forEach(item => {
+                let color = '#fef3c7'; // Normal
+                let pulseClass = '';
+                
+                if (item.quantity <= 0) {
+                    color = '#fcd34d'; // Yellow (Out of Stock / Danger) - matching user screenshot colors
+                    pulseClass = 'grid-pulse-out';
+                } else if (item.quantity <= 10) {
+                    color = '#fde68a'; // Medium Yellow (Low Stock)
+                }
+
+                html += `<div title="${item.item_name}: ${item.quantity} ${item.unit} (Click to manage)" 
+                             onclick="window.location.href='stock.html?highlight=${item.item_id}'"
+                             class="${pulseClass}"
+                             style="width: 28px; height: 28px; background: ${color}; border-radius: 6px; cursor: pointer; transition: transform 0.2s;"
+                             onmouseover="this.style.transform='scale(1.2)'" 
+                             onmouseout="this.style.transform='scale(1)'">
+                        </div>`;
+            });
+
+            // Ensure we show at least 30 boxes by adding empty ones if needed
+            const emptyCount = Math.max(0, 30 - stockItems.length);
+            for(let i=0; i < emptyCount; i++) {
+                html += `<div style="width: 28px; height: 28px; background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px;"></div>`;
+            }
+
+            grid.innerHTML = html;
+        }
+
+        // Add custom pulse animation for the grid
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes grid-pulse-out {
+                0% { opacity: 1; }
+                50% { opacity: 0.6; }
+                100% { opacity: 1; }
+            }
+            .grid-pulse-out { animation: grid-pulse-out 2s infinite ease-in-out; }
+            .mini-pulse { animation: grid-pulse-out 2s infinite ease-in-out; }
+        `;
+        document.head.appendChild(style);
+
+        let pieChart = null;
+        function renderCategoryPieChart(dist) {
+            const ctx = document.getElementById('categoryPieChart').getContext('2d');
+            if (pieChart) pieChart.destroy();
+            
+            pieChart = new Chart(ctx, {
+                type: 'pie', // specifically requested
+                data: {
+                    labels: dist.map(d => d.category),
+                    datasets: [{
+                        data: dist.map(d => d.count),
+                        backgroundColor: ['#00a8ff', '#7b639e', '#ec4899', '#f59e0b', '#10b981'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { usePointStyle: true, color: '#94a3b8', font: {size: 11} } } }
+                }
+            });
+        }
+
+        function generateInsights(data) {
+            const dist = data.category_distribution;
+            if(!dist || !dist.length) return;
+            
+            // Use real dominant category (already filtered from Raw Materials in backend)
+            document.getElementById('dom-cat').textContent = data.dominant_category;
+            
+            // Filter Needs Restock to exclude raw materials for better insight
+            const realLowStock = data.low_stock_list.filter(i => i.category !== 'Raw Materials');
+            document.getElementById('restock-cat').textContent = realLowStock.length ? realLowStock[0].item_name : "None";
+            
+            document.getElementById('ai-insight-text').innerHTML = `The inventory data indicates that <strong>${data.dominant_category}</strong> is your most active consumer category. Total database items tracked is ${data.total_items}. With ${data.units_sold} units sold overall generating <strong>₹${(data.total_revenue).toLocaleString()}</strong> in actual revenue, the performance is ${data.total_profit > 0 ? 'profitable' : 'analyzing'}. Currently, ${data.inventory_status.out} items are completely out of stock and require immediate attention.`;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = window.api.getUser();
+            if (user && document.getElementById('stat-role')) document.getElementById('stat-role').textContent = user.role;
+            await loadDashboardData();
+        });
+
+        // Expose to global for voice assistant liveness
+    </script>
+
+    <!-- Floating Intelligent Voice Assistant -->
+    <div id="voice-assistant" style="position: fixed; bottom: 2rem; right: 2rem; z-index: 9999; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem;">
+        <!-- Action Log (Insights) -->
+        <div id="voice-insight-log" style="background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 0.75rem; width: 260px; max-height: 150px; overflow-y: auto; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 4px;">
+            <div style="font-size: 0.6rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">AI Insight Stream</div>
+        </div>
+        
+        <!-- Mic & Status -->
+        <div style="display: flex; align-items: center; gap: 0.75rem; background: var(--card-bg); backdrop-filter: blur(12px); padding: 0.5rem 1rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+            <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                <span id="voice-status" style="font-size: 0.75rem; color: var(--text-muted); font-weight: 500;">Ready</span>
+                <span style="font-size: 0.55rem; color: rgba(148,163,184,0.5);">Tap mic → speak → tap again</span>
+            </div>
+            <button id="voice-mic-btn" onclick="window.voice.toggle()" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border: none; width: 44px; height: 44px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(99,102,241,0.4);">
+                🎤
+            </button>
+        </div>
+    </div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        /**
+         * REAL-TIME REACTIVE REFRESH ENGINE (Manager 9.0)
+         * Smart batching, targeted updates, visual feedback, multi-user sync.
+         */
+        const socket = io();
+        let refreshTimer = null;
+        let pendingEvents = [];
+        let lastRefreshTime = 0;
+
+        // Connection status
+        socket.on('connect', () => {
+            console.log('🟢 Live Sync Connected:', socket.id);
+            updateSyncBadge('Connected', '#10b981');
+        });
+        socket.on('disconnect', () => {
+            console.log('🔴 Live Sync Disconnected');
+            updateSyncBadge('Offline', '#ef4444');
+        });
+
+        // SMART BATCHED LISTENER — collects events within 300ms window
+        socket.on('INVENTORY_EVENT', (event) => {
+            console.log('📡 Event:', event.type, event);
+            pendingEvents.push(event);
+
+            // Clear existing timer, set new one (300ms batch window)
+            if (refreshTimer) clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(() => {
+                processEventBatch(pendingEvents);
+                pendingEvents = [];
+                refreshTimer = null;
+            }, 300);
+        });
+
+        // Legacy compat
+        socket.on('DATA_UPDATED', () => {
+            if (refreshTimer) clearTimeout(refreshTimer);
+            refreshTimer = setTimeout(() => {
+                smartRefresh('FULL');
+            }, 300);
+        });
+
+        /**
+         * Process a batch of events and determine minimal refresh scope.
+         */
+        function processEventBatch(events) {
+            const types = new Set(events.map(e => e.type));
+            const items = events.map(e => e.item).filter(Boolean);
+            
+            // Handle specific notifications from the predictive engine
+            events.forEach(e => {
+                if (e.type === 'PREDICTION_UPDATED') {
+                    if (e.reorder_suggestions && e.reorder_suggestions.length > 0) {
+                        e.reorder_suggestions.forEach(s => {
+                            window.app.showAlert(`⚠️ <strong>Reorder Suggestion:</strong> ${s.ingredient_name}. Current Stock: ${s.current_stock}. Suggest ordering ${s.suggest_buy} more based on predictive demand.`, 'warning');
+                        });
+                    } else {
+                        window.app.showAlert(`📈 <strong>Prediction Updated:</strong> Next day demand expected to be ${parseInt(e.next_day_prediction)} units.`, 'info');
+                    }
+                }
+            });
+
+            // Determine refresh scope
+            if (types.has('VOICE_ACTION') || types.size > 2 || types.has('PREDICTION_UPDATED')) {
+                smartRefresh('FULL', items);
+            } else if (types.has('SALE_RECORDED')) {
+                smartRefresh('SALES', items);
+            } else if (types.has('STOCK_MUTATED')) {
+                smartRefresh('STOCK', items);
+            } else {
+                smartRefresh('FULL', items);
+            }
+        }
+
+        /**
+         * TARGETED SMART REFRESH — only re-fetches needed components.
+         * Preserves scroll position and filter state.
+         */
+        async function smartRefresh(scope, changedItems = []) {
+            const scrollY = window.scrollY;
+            const now = Date.now();
+            
+            // Prevent rapid-fire refreshes (min 200ms gap)
+            if (now - lastRefreshTime < 200) return;
+            lastRefreshTime = now;
+
+            try {
+                if (scope === 'FULL' || scope === 'SALES') {
+                    // Full dashboard refresh (KPIs, charts, prep schedule)
+                    await loadDashboardData();
+                } else if (scope === 'STOCK') {
+                    // Only refresh KPIs and stock-related views
+                    const data = await window.api.Analytics.getDashboard();
+                    document.getElementById('stat-units-sold').textContent = data.units_sold || 0;
+                    document.getElementById('stat-total-revenue').textContent = `₹${(data.total_revenue || 0).toLocaleString()}`;
+                    renderInventoryChart(data.inventory_status);
+                    renderTopItemsChart(data.top_items);
+                }
+
+                // Restore scroll
+                window.scrollTo(0, scrollY);
+
+                // Visual feedback
+                updateSyncBadge('Updated just now', '#10b981');
+                highlightChangedItems(changedItems);
+
+                // Fade badge back after 3s
+                setTimeout(() => updateSyncBadge('Live', '#10b981'), 3000);
+            } catch (e) {
+                console.error('Smart Refresh Error:', e);
+            }
+        }
+
+        /**
+         * VISUAL FEEDBACK — Pulse-highlight changed items in the section grid.
+         */
+        function highlightChangedItems(items) {
+            if (!items.length) return;
+            const grid = document.getElementById('section-grid');
+            if (!grid) return;
+
+            const cards = grid.querySelectorAll('[data-item-name]');
+            cards.forEach(card => {
+                const name = card.getAttribute('data-item-name');
+                if (items.some(i => i && name && i.toLowerCase() === name.toLowerCase())) {
+                    card.style.transition = 'box-shadow 0.3s ease, transform 0.3s ease';
+                    card.style.boxShadow = '0 0 12px 3px rgba(99, 102, 241, 0.6)';
+                    card.style.transform = 'scale(1.05)';
+                    setTimeout(() => {
+                        card.style.boxShadow = '';
+                        card.style.transform = '';
+                    }, 2000);
+                }
+            });
+        }
+
+        /**
+         * SYNC STATUS BADGE — Shows connection/update status.
+         */
+        function updateSyncBadge(text, color) {
+            let badge = document.getElementById('sync-status-badge');
+            if (!badge) {
+                badge = document.createElement('div');
+                badge.id = 'sync-status-badge';
+                badge.style.cssText = 'position: fixed; top: 1rem; right: 1rem; z-index: 9999; display: flex; align-items: center; gap: 6px; background: rgba(15,23,42,0.9); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; border: 1px solid rgba(255,255,255,0.08); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.2); transition: all 0.3s ease;';
+                document.body.appendChild(badge);
+            }
+            badge.innerHTML = `<span style="width: 8px; height: 8px; border-radius: 50%; background: ${color}; display: inline-block; animation: pulse 2s infinite;"></span> ${text}`;
+            badge.style.color = color;
+        }
+
+        // Init badge on load
+        updateSyncBadge('Connecting...', '#facc15');
+    </script>
+
+    <!-- Register Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.error('SW error', err));
+            });
+        }
+    </script>
+</body>
+
+</html>

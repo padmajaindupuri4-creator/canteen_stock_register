@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Demand Predictions - Canteen Stock Register</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .prediction-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .trend-Increasing { color: var(--secondary); font-weight: bold; }
+        .trend-Decreasing { color: var(--danger); font-weight: bold; }
+        .trend-Stable { color: var(--text-muted); font-weight: bold; }
+        
+        .demand-High { background: #fee2e2; color: #b91c1c; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; }
+        .demand-Medium { background: #fef3c7; color: #b45309; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; }
+        .demand-Low { background: #dbfafe; color: #047857; padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; }
+        
+        .recommendation {
+            background: linear-gradient(to right, rgba(16, 185, 129, 0.1), rgba(16, 185, 129, 0.05));
+            border: 1px dashed #10B981;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+        }
+    </style>
+
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0a0f1d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+</head>
+<body>
+
+    <div class="app-container">
+        <nav class="sidebar" id="main-nav"></nav>
+
+        <main class="main-content">
+            <div class="mb-4">
+                <h2 style="margin-bottom: 0.5rem;">AI-Based Smart Demand Predictions</h2>
+        <p class="text-muted mb-8">Analyzing historical sales data to predict future demand using pattern matching and moving averages.</p>
+        
+        <div id="weights-status" class="mb-4">
+            <!-- Model weights will be rendered here -->
+        </div>
+
+        <div class="grid grid-cols-2">
+            <!-- Left Side: Predictive Analysis List -->
+            <div>
+                <h3>Food Item Demand Forecast</h3>
+                <div id="predictions-list">
+                    <div class="text-center p-4">Loading predictive data...</div>
+                </div>
+            </div>
+
+            <!-- Right Side: Intelligent Restock Recommendations -->
+            <div>
+                <div class="glass-card">
+                    <h3 style="color: var(--primary);">Intelligent Restock Optimization</h3>
+                    <p class="text-muted mb-4" style="font-size: 0.85rem;">
+                        Based on predicted food demand and current raw material stock levels, the system automatically recommends the following purchases:
+                    </p>
+                    
+                    <ul id="recommendations-list" style="list-style-position: inside; padding-left: 1rem; line-height: 1.8;">
+                        <li class="text-muted">Analyzing raw material dependencies...</li>
+                    </ul>
+                    
+                    <div class="recommendation" style="background: var(--bg-page); border: 1px solid var(--card-border); padding: 1.5rem; border-radius: var(--radius-md); margin-top: 2rem;">
+                        <strong style="color: var(--text-main); text-transform: uppercase;">System Note:</strong> The recommended restock amounts dynamically factor in the exact mappings in the database (e.g. Dosa mapping to required kg of Rice and Urad Dal) combined with the expected high-demand trend of the items.
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+        </main>
+    </div>
+
+    <!-- Load API and App logic -->
+    <script src="js/api.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/voice.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const data = await window.api.Analytics.getPredictions();
+                renderWeights(data.weights);
+                renderPredictions(data.predictions);
+                renderIngredientRecommendations(data.predictions);
+
+                // Handle highlighting from dashboard
+                const urlParams = new URLSearchParams(window.location.search);
+                const highlightName = urlParams.get('highlight');
+                if (highlightName) {
+                    // Slight delay to ensure DOM is fully rendered
+                    setTimeout(() => {
+                        const card = document.querySelector(`[data-name="${highlightName}"]`);
+                        if (card) {
+                            card.style.border = '2px solid var(--primary)';
+                            card.style.background = 'rgba(0, 168, 255, 0.05)';
+                            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 200);
+                }
+            } catch (error) {
+                console.error("Failed to load predictions:", error);
+                document.getElementById('predictions-list').innerHTML = `<p class="text-danger p-4">Error loading data.</p>`;
+            }
+        });
+
+        function renderWeights(weights) {
+            const weightsContainer = document.getElementById('weights-status');
+            if (!weightsContainer) return;
+            
+            if (!weights) {
+                weightsContainer.innerHTML = `<p class="text-muted" style="font-size: 0.8rem;">Adaptive model weights not yet initialized.</p>`;
+                return;
+            }
+
+            weightsContainer.innerHTML = `
+                <div style="display: flex; gap: 1rem; font-size: 0.8rem; background: #f1f5f9; color: #1e293b; padding: 0.75rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.05);">
+                    <span><strong>Recent Trend (W1):</strong> ${(parseFloat(weights.w1_recent) * 100).toFixed(0)}%</span>
+                    <span><strong>Same Day (W2):</strong> ${(parseFloat(weights.w2_same_day) * 100).toFixed(0)}%</span>
+                    <span><strong>Overall (W3):</strong> ${(parseFloat(weights.w3_overall) * 100).toFixed(0)}%</span>
+                </div>
+            `;
+        }
+
+        function renderPredictions(predictions) {
+            const container = document.getElementById('predictions-list');
+            
+            if (!predictions || predictions.length === 0) {
+                container.innerHTML = '<p class="text-muted">Not enough historical sales data to generate predictions.</p>';
+                return;
+            }
+
+            container.innerHTML = predictions.map(p => `
+                <div class="glass-card prediction-card" data-name="${p.item_name}">
+                    <div>
+                        <strong style="font-size: 1.1rem; color: var(--text-main);">${p.item_name}</strong>
+                        <div style="font-size: 0.85rem;" class="text-muted mt-2">
+                            Predicted Demand: <strong>${p.predicted_qty}</strong> units
+                        </div>
+                    </div>
+                    <div>
+                        <span class="demand-${p.predicted_demand}">${p.predicted_demand} Demand</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderIngredientRecommendations(predictions) {
+            const list = document.getElementById('recommendations-list');
+            
+            // Collect all ingredient demands
+            const ingredientTotals = {};
+            
+            predictions.forEach(p => {
+                if (p.ingredients && p.ingredients.length > 0) {
+                    p.ingredients.forEach(ing => {
+                        const name = ing.name || 'Unknown Item';
+                        const qty = parseFloat(ing.qty) || 0;
+                        if (!ingredientTotals[name]) {
+                            ingredientTotals[name] = { total: 0, unit: ing.unit || 'units' };
+                        }
+                        ingredientTotals[name].total += qty;
+                    });
+                }
+            });
+
+            const items = Object.entries(ingredientTotals);
+            if (items.length === 0) {
+                 list.innerHTML = '<li class="text-muted">No high-demand food items predicted to require stock.</li>';
+                 return;
+            }
+
+            list.innerHTML = items.map(([name, data]) => 
+                `<li style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-main);">For predicted sales, you need <strong>${data.total.toFixed(2)} ${data.unit}</strong> of <strong>${name}</strong></li>`
+            ).join('');
+        }
+    </script>
+
+    <!-- Register Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.error('SW error', err));
+            });
+        }
+    </script>
+</body>
+
+</html>
